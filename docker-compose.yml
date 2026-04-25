@@ -1,0 +1,38 @@
+services:
+    neo4j-primary:
+        image: neo4j:2026.04.0-enterprise
+        container_name: neo4j-primary
+        networks:
+            - neo4j-network
+        ports:
+            - "7474:7474"
+            - "7687:7687"
+        env_file:
+            - .env
+        environment:
+            - NEO4J_ACCEPT_LICENSE_AGREEMENT=yes
+            - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD}
+            - NEO4J_PLUGINS=["apoc", "graph-data-science"]
+            - NEO4J_server_config_strict__validation_enabled=false
+        volumes:
+            - ./cluster/config/neo4j-primary.conf:/conf/neo4j.conf
+            - ./cluster/common/plugins:/plugins
+            - neo4j-primary-data:/data
+            - neo4j-primary-logs:/logs
+            - ./data:/var/lib/neo4j/import/data
+        deploy:
+            resources:
+                limits:
+                    cpus: '6'
+                    memory: 20G
+                reservations:
+                    cpus: '3'
+                    memory: 14G
+
+networks:
+  neo4j-network:
+    driver: bridge
+    
+volumes:
+    neo4j-primary-data:
+    neo4j-primary-logs:
