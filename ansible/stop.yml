@@ -1,0 +1,18 @@
+- name: Arresto del cluster Neo4j
+  hosts: neo4j_cluster
+  gather_facts: yes
+  vars:
+    project_path: "{{ ansible_env.HOME }}/thesis-project"
+
+  tasks:
+    - name: Ferma i container
+      ansible.builtin.shell:
+        cmd: docker compose down
+        chdir: "{{ project_path }}"
+      ignore_errors: yes
+
+    - name: Verifica che i container siano spenti
+      ansible.builtin.shell:
+        cmd: docker ps --filter "name=neo4j" --format "{% raw %}{{.Names}}{% endraw %}"
+      register: running_containers
+      failed_when: running_containers.stdout != ""

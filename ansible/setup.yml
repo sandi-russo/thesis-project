@@ -1,0 +1,20 @@
+- name: Setup iniziale dell'ambiente Neo4j
+  hosts: neo4j_cluster
+  gather_facts: yes
+  vars:
+    project_path: "{{ ansible_env.HOME }}/thesis-project"
+
+  tasks:
+    - name: Crea struttura cartelle
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0775'
+      loop:
+        - "{{ project_path }}/cluster/config"
+        - "{{ project_path }}/cluster/common/plugins"
+        - "{{ project_path }}/cluster/data"
+        - "{{ project_path }}/cluster/logs"
+        - "{{ project_path }}/data/raw"
+        - "{{ project_path }}/data/processed"
+        - "{{ project_path }}/results"

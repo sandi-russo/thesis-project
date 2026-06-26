@@ -1,0 +1,45 @@
+- name: Reset totale del cluster
+  hosts: neo4j_cluster
+  gather_facts: yes
+  become: yes
+  vars:
+    project_path: "{{ ansible_env.HOME }}/thesis-project"
+
+  tasks:
+    - name: Spegni i container
+      ansible.builtin.shell:
+        cmd: docker compose down -v
+        chdir: "{{ project_path }}"
+      become: no
+      ignore_errors: yes
+
+    - name: Recupera ownership
+      ansible.builtin.shell:
+        cmd: >
+          chown -R {{ ansible_user_id }}:{{ ansible_user_id }}
+          {{ project_path }}/cluster/data
+          {{ project_path }}/cluster/logs
+          {{ project_path }}/data
+      ignore_errors: yes
+
+    - name: Elimina dati cluster
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "{{ project_path }}/cluster/data"
+        - "{{ project_path }}/cluster/logs"
+        - "{{ project_path }}/data/processed"
+
+    - name: Ricrea cartelle vuote
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ ansible_user_id }}"
+        group: "{{ ansible_user_id }}"
+        mode: '0775'
+      loop:
+        - "{{ project_path }}/cluster/data"
+        - "{{ project_path }}/cluster/logs"
+        - "{{ project_path }}/data/processed"
+        - "{{ project_path }}/data/raw"

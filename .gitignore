@@ -1,35 +1,31 @@
+# Dataset e dati Neo4j
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+cluster/data/
+cluster/logs/
 
-
-# Ignoriamo i dati reali del database, i log e i dump
-**/db_data/
-**/logs/
-**/transactions/
-**/import/
-**/backups/
-
-
-# Ignoriamo l'ambiente virtuale creato da uv o venv
+# Ambiente virtuale e cache Python
 .venv/
+.uv/
 __pycache__/
 *.py[cod]
-*$py.class
-.uv/
 
+# Credenziali e configurazione locale
 .env
-cluster/**/auth/
 
+# Plugin Neo4j (troppo grandi per git)
+cluster/common/plugins/*.jar
 
+# Risultati e modelli salvati
+results/models/*
+!results/models/.gitkeep
+results/plots/*
+results/*.csv
+
+# Editor e OS
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
-
-# Ignoriamo eventuali modelli di deep learning salvati (.pt, .pth, .h5) 
-results/models/*
-!results/models/.gitkeep
-
-cluster/common/plugins/*.jar

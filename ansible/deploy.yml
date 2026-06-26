@@ -1,0 +1,58 @@
+- name: Deploy Neo4j su tutte le macchine
+  hosts: neo4j_cluster
+  gather_facts: yes
+  vars:
+    project_path: "{{ ansible_env.HOME }}/thesis-project"
+
+  tasks:
+    - name: Recupera ownership cartelle dati
+      ansible.builtin.shell:
+        cmd: "chown {{ ansible_user_id }}:{{ ansible_user_id }} {{ item }}"
+      become: yes
+      ignore_errors: yes
+      loop:
+        - "{{ project_path }}/cluster/data"
+        - "{{ project_path }}/cluster/logs"
+        - "{{ project_path }}/data"
+
+    - name: Crea struttura directory
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+      loop:
+        - "{{ project_path }}/cluster/config"
+        - "{{ project_path }}/cluster/common/plugins"
+        - "{{ project_path }}/cluster/data"
+        - "{{ project_path }}/cluster/logs"
+        - "{{ project_path }}/data"
+
+    - name: Copia docker-compose.yml
+      ansible.builtin.copy:
+        src: "{{ inventory_dir }}/../docker-compose.yml"
+        dest: "{{ project_path }}/docker-compose.yml"
+        mode: '0644'
+
+    - name: Copia neo4j.conf
+      ansible.builtin.copy:
+        src: "{{ inventory_dir }}/../cluster/config/neo4j.conf"
+        dest: "{{ project_path }}/cluster/config/neo4j.conf"
+        mode: '0644'
+
+    - name: Copia plugin APOC e GDS
+      ansible.builtin.copy:
+        src: "{{ inventory_dir }}/../cluster/common/plugins/{{ item }}"
+        dest: "{{ project_path }}/cluster/common/plugins/{{ item }}"
+      loop:
+        - "apoc.jar"
+        - "graph-data-science.jar"
+
+    - name: Genera .env
+      ansible.builtin.template:
+        src: "{{ inventory_dir }}/env.j2"
+        dest: "{{ project_path }}/.env"
+        mode: '0600'
+
+    - name: Avvia Docker
+      ansible.builtin.shell:
+        cmd: docker compose up -d
+        chdir: "{{ project_path }}"
